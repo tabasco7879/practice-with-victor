@@ -14,9 +14,9 @@ internal data class PracticeScore(
     val systems: List<List<ScoreMeasure>>,
     val totalBeats: Int
 ) {
-    fun visibleSystems(beat: Int): List<List<ScoreMeasure>> {
+    fun topSystemIndex(beat: Int, visibleCount: Int): Int {
         val current = systems.indexOfLast { it.first().startBeat <= beat }.coerceAtLeast(0)
-        return systems.drop(current.coerceAtMost((systems.lastIndex - 1).coerceAtLeast(0))).take(2)
+        return current.coerceAtMost(systems.size - visibleCount)
     }
 }
 

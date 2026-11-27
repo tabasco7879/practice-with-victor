@@ -20,7 +20,7 @@ Start with **single-note violin exercises** in first position, fixed tempo per t
 ## First emulator exercise
 
 - Bundle the traditional melody **Twinkle, Twinkle, Little Star** in **A major**, in **4/4**, as a single violin part in MusicXML. Use all 12 measures, with four measures per line.
-- Open the practice screen in landscape. Show two staff lines at a time so the player can read ahead. When playback reaches the second line, move it to the top and bring in the third line below. Keep the last two lines visible through the end. Give busier measures more room, and align the highlight with the displayed note, including sustained half notes.
+- Open the practice screen in landscape. Show two staff lines at a time so the player can read ahead. When playback reaches the second line, scroll it smoothly to the top while the third line slides in below. Keep the last two lines visible after the exercise ends. Give busier measures more room, and align the highlight with the displayed note, including sustained half notes.
 - Start at **80 BPM** and allow tempo changes before each take. Play one audible bar of count-in with an accented first click and a visible count. Then highlight the active note against the selected tempo. Keep the exercise itself silent for this first playback test.
 - On the emulator, check landscape layout, the count-in audio, note highlighting, the line transition, and stopping and restarting. Validate microphone input and timing accuracy later on a real phone.
 - Render this bundled exercise directly in Compose using its MusicXML system breaks. Revisit a general-purpose score renderer when adding support for imported scores.

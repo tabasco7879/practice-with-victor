@@ -3,11 +3,15 @@ package com.example.practicewithvictor
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -16,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -35,9 +40,15 @@ internal fun ScoreSheet(score: PracticeScore, beat: Int, modifier: Modifier = Mo
     val musicFont = remember(context) {
         Typeface.createFromAsset(context.assets, "fonts/NotoMusic-Regular.ttf")
     }
-    val systems = score.visibleSystems(beat)
-    val firstMeasure = systems.first().first().startBeat / score.beatsPerMeasure + 1
-    val lastMeasure = systems.last().last().startBeat / score.beatsPerMeasure + 1
+    val visibleCount = minOf(2, score.systems.size)
+    val topIndex = score.topSystemIndex(beat, visibleCount)
+    val scrollPosition by animateFloatAsState(
+        targetValue = topIndex.toFloat(),
+        animationSpec = if (beat < 0) snap() else tween(durationMillis = 280),
+        label = "Score scroll"
+    )
+    val firstMeasure = score.systems[topIndex].first().startBeat / score.beatsPerMeasure + 1
+    val lastMeasure = score.systems[topIndex + visibleCount - 1].last().startBeat / score.beatsPerMeasure + 1
 
     Surface(modifier = modifier, color = Paper, shape = MaterialTheme.shapes.medium) {
         Canvas(
@@ -45,14 +56,17 @@ internal fun ScoreSheet(score: PracticeScore, beat: Int, modifier: Modifier = Mo
                 contentDescription = "Sheet music, measures $firstMeasure through $lastMeasure"
             }
         ) {
-            val lineHeight = size.height / systems.size
+            val lineHeight = size.height / visibleCount
             val space = minOf(12.dp.toPx(), lineHeight / 9f, size.width / 68f)
             if (space <= 0f) return@Canvas
 
-            // Each system takes the same vertical space. Denser measures receive more horizontal space.
-            systems.forEachIndexed { index, measures ->
-                val center = lineHeight * (index + 0.5f)
-                drawSystem(score, measures, center, space, beat, musicFont)
+            val firstVisibleIndex = scrollPosition.toInt()
+            val lastVisibleIndex = minOf(firstVisibleIndex + visibleCount, score.systems.lastIndex)
+            clipRect {
+                for (index in firstVisibleIndex..lastVisibleIndex) {
+                    val center = lineHeight * (index - scrollPosition + 0.5f)
+                    drawSystem(score, score.systems[index], center, space, beat, musicFont)
+                }
             }
         }
     }

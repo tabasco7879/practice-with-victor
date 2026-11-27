@@ -94,7 +94,7 @@ internal fun PracticeScreen(
 
             ScoreSheet(
                 score = score,
-                beat = if (running) beat else -1,
+                beat = beat,
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
 
